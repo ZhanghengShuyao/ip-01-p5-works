@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>静态几何构成 - 包豪斯海报</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #e9e5dc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.12em;
+      color: #111;
+    }
+    .tip {
+      margin: 0;
+      font-size: 13px;
+      color: #666;
+    }
+    canvas {
+      box-shadow: 0 18px 45px rgba(0,0,0,0.18);
+      max-width: 100%;
+      height: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <h1>静态几何构成</h1>
+  <p class="tip">包豪斯风格：矩形、圆形、三角形与分割线的秩序构成</p>
+  <script>
+// 包豪斯几何构成静态海报
+// 画布尺寸：380 × 570
+// 本作品只绘制一次，不使用 draw() 循环，也不产生动画
+
+function setup() {
+  createCanvas(380, 570); // 创建画布
+  pixelDensity(2);         // 高清渲染
+
+  background(245, 242, 235); // 米白背景
+
+  // ---------- 矩形 ----------
+  noStroke();
+  fill(220, 30, 30); // 正红
+  rect(0, 0, 160, 220);
+
+  fill(25, 60, 160); // 深蓝
+  rect(180, 80, 140, 180);
+
+  fill(240, 190, 0); // 明黄
+  rect(40, 260, 200, 90);
+
+  // ---------- 圆形 ----------
+  fill(220, 30, 30);
+  circle(290, 340, 90);
+
+  fill(245, 242, 235); // 用背景色挖空，形成圆环
+  circle(290, 340, 55);
+
+  // ---------- 三角形 ----------
+  fill(25, 60, 160);
+  triangle(60, 400, 160, 400, 110, 480);
+
+  fill(240, 190, 0);
+  triangle(220, 450, 340, 450, 280, 530);
+
+  // ---------- 分割线 ----------
+  stroke(0);
+  strokeWeight(3);
+  line(160, 0, 160, 220);
+  line(0, 220, 380, 220);
+}
+
+  </script>
+</body>
+</html>

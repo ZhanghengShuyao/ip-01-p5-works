@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>交互动态海报 - 包豪斯</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #101010;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+    h1 {
+      margin: 0;
+      color: #f5f2eb;
+      font-size: 20px;
+      letter-spacing: 0.12em;
+    }
+    .tip {
+      margin: 0;
+      color: #a9a49b;
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.8;
+    }
+    canvas {
+      box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+      max-width: 100%;
+      height: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <h1>交互动态海报</h1>
+  <p class="tip">移动鼠标产生视差；点击切换配色；空格键暂停；R 键重播</p>
+  <script>
+// 包豪斯动态海报
+// 画布尺寸：380 × 570
+// 交互说明：
+// 1. 鼠标移动：画面产生轻微视差，圆环随鼠标位置呼吸
+// 2. 鼠标点击：切换经典配色与反色配色
+// 3. 空格键：暂停 / 继续动画
+// 4. R 键：重新播放入场动画
+
+let t0 = 0;
+let paused = false;
+let pauseStart = 0;
+let pausedTotal = 0;
+let colorMode = 0; // 0：经典配色，1：反色配色
+
+const W = 380, H = 570;
+
+// 两套配色，每套不超过 5 种颜色
+const PALETTES = [
+  {
+    bg:   [245, 242, 235],
+    red:  [220, 30, 30],
+    blue: [25, 60, 160],
+    yel:  [240, 190, 0],
+    ink:  [17, 17, 17]
+  },
+  {
+    bg:   [17, 17, 17],
+    red:  [255, 70, 70],
+    blue: [90, 130, 255],
+    yel:  [255, 210, 60],
+    ink:  [245, 242, 235]
+  }
+];
+
+const LOOP = 6.0;
+
+function setup() {
+  createCanvas(W, H);
+  pixelDensity(2);
+  t0 = millis();
+}
+
+function draw() {
+  // 暂停时冻结动画时间
+  let t;
+  if (paused) {
+    t = (pauseStart - t0 - pausedTotal) / 1000;
+  } else {
+    t = (millis() - t0 - pausedTotal) / 1000;
+  }
+
+  const c = PALETTES[colorMode];
+  background(c.bg[0], c.bg[1], c.bg[2]);
+
+  // 鼠标视差：鼠标越靠近边缘，偏移越明显
+  const mx = map(mouseX, 0, W, -10, 10);
+  const my = map(mouseY, 0, H, -10, 10);
+
+  // 缓动工具
+  const back = x => {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+  const enter = (delay, dur = 0.9) => {
+    const x = constrain((t - delay) / dur, 0, 1);
+    return { e: back(x), a: constrain(x * 1.4, 0, 1) };
+  };
+  const cyc = (p, ph = 0) => Math.sin((t / p + ph) * TWO_PI);
+  const beat = Math.sin(((t % LOOP) / LOOP) * TWO_PI);
+
+  noStroke();
+
+  // 左上红块
+  {
+    const { e, a } = enter(0);
+    fill(c.red[0], c.red[1], c.red[2], 255 * a);
+    rect(0 + mx * 0.3, -40 * (1 - e) + my * 0.3, 160, 220);
+  }
+
+  // 蓝色矩形：上下浮移
+  {
+    const { e, a } = enter(0.10);
+    fill(c.blue[0], c.blue[1], c.blue[2], 255 * a);
+    rect(180 + mx * 0.5, 80 + 9 * cyc(6) + 30 * (1 - e) + my * 0.5, 140, 180);
+  }
+
+  // 黄色横条：左右游移
+  {
+    const { e, a } = enter(0.22);
+    fill(c.yel[0], c.yel[1], c.yel[2], 255 * a);
+    rect(40 + 10 * cyc(5, 0.25) - 60 * (1 - e) + mx * 0.4, 260 + my * 0.4, 200, 90);
+  }
+
+  // 红色圆环：鼠标位置影响圆环大小
+  {
+    const { e, a } = enter(0.34);
+    const d = 0.2 + 0.8 * e;
+    const mouseScale = map(mouseY, 0, H, 0.92, 1.08);
+    const hole = 55 + 13 * (0.5 + 0.5 * Math.sin(t * 1.15)) * mouseScale;
+    fill(c.red[0], c.red[1], c.red[2], 255 * a);
+    circle(290 + mx * 0.6, 340 + my * 0.6, 90 * d * mouseScale);
+    fill(c.bg[0], c.bg[1], c.bg[2], 255 * a);
+    circle(290 + mx * 0.6, 340 + my * 0.6, hole * d);
+  }
+
+  // 蓝色三角形
+  {
+    const { e, a } = enter(0.46);
+    push();
+    translate(110 + mx * 0.5, 440 + 40 * (1 - e) + my * 0.5);
+    rotate(radians(5) * cyc(5, 0.5) * e);
+    translate(-110, -440);
+    fill(c.blue[0], c.blue[1], c.blue[2], 255 * a);
+    triangle(60, 400, 160, 400, 110, 480);
+    pop();
+  }
+
+  // 黄色三角形
+  {
+    const { e, a } = enter(0.58);
+    push();
+    translate(280 + mx * 0.4, 490 + 40 * (1 - e) + my * 0.4);
+    rotate(radians(-4) * cyc(5, 0.1) * e);
+    translate(-280, -490);
+    fill(c.yel[0], c.yel[1], c.yel[2], 255 * a);
+    triangle(220, 450, 340, 450, 280, 530);
+    pop();
+  }
+
+  // 分割线
+  const dashAmt = constrain(beat, 0, 1);
+  stroke(c.ink[0], c.ink[1], c.ink[2]);
+  strokeWeight(3);
+  if (dashAmt > 0.03) {
+    drawingContext.setLineDash([8 + 26 * dashAmt, 4 + 10 * dashAmt]);
+    drawingContext.lineDashOffset = -t * 45;
+  }
+  const g = back(constrain(t / 1.0, 0, 1));
+  line(160, 0, 160, 220 * g);
+  line(0, 220, 380 * g, 220);
+  drawingContext.setLineDash([]);
+  noStroke();
+
+  // 扫描光带
+  const scan = (t % 5) / 5;
+  if (scan < 0.34) {
+    const y = (scan / 0.34) * (H + 120) - 60;
+    fill(c.red[0], c.red[1], c.red[2], 18);
+    rect(0, y - 50, W, 100);
+    fill(c.red[0], c.red[1], c.red[2], 55);
+    rect(0, y - 2, W, 4);
+  }
+
+  // 操作提示
+  noStroke();
+  fill(c.ink[0], c.ink[1], c.ink[2], 150);
+  textFont("Helvetica, Arial, sans-serif");
+  textSize(11);
+  textAlign(LEFT, BOTTOM);
+  text("移动鼠标：视差 / 点击：换色 / 空格：暂停 / R：重播", 14, H - 12);
+}
+
+// 鼠标点击切换配色
+function mousePressed() {
+  colorMode = (colorMode + 1) % PALETTES.length;
+}
+
+// 空格暂停，R 重播
+function keyPressed() {
+  if (key === ' ') {
+    if (paused) {
+      pausedTotal += millis() - pauseStart;
+      paused = false;
+    } else {
+      pauseStart = millis();
+      paused = true;
+    }
+    return false; // 阻止页面滚动
+  }
+
+  if (key === 'r' || key === 'R') {
+    t0 = millis();
+    pausedTotal = 0;
+    paused = false;
+  }
+}
+
+  </script>
+</body>
+</html>

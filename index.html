@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>创意代码的基本原理 - 作业一</title>
+  <style>
+    :root {
+      --red: #dc1e1e;
+      --blue: #193ca0;
+      --yellow: #f0be00;
+      --paper: #f5f2eb;
+      --ink: #111;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      padding: 48px 24px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 24px;
+      margin-bottom: 36px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 48px);
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+    .meta {
+      font-size: 14px;
+      color: #555;
+      text-align: right;
+      line-height: 1.8;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: #fff;
+      border: 2px solid var(--ink);
+      padding: 24px;
+      min-height: 260px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+    .card .shape {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 24px;
+    }
+    .static .shape {
+      background: var(--red);
+      border-radius: 50%;
+      position: relative;
+    }
+    .static .shape::after {
+      content: "";
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      background: var(--paper);
+      border-radius: 50%;
+      left: 18px;
+      top: 18px;
+    }
+    .dynamic .shape {
+      background: var(--blue);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      letter-spacing: .06em;
+    }
+    .card p {
+      margin: 0 0 18px;
+      line-height: 1.7;
+      color: #444;
+      font-size: 14px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      padding: 5px 10px;
+      background: var(--yellow);
+      border: 1px solid var(--ink);
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #bbb;
+      font-size: 13px;
+      color: #666;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>创意代码的基本原理</h1>
+      <div class="meta">
+        作业一：p5.js 几何构成与交互动态<br>
+        作者：邓舒晗 / 学号：25610109130639
+      </div>
+    </header>
+
+    <main class="cards">
+      <a class="card static" href="static.html">
+        <div class="shape"></div>
+        <h2>静态几何构成</h2>
+        <p>使用矩形、圆形、三角形和分割线构成包豪斯风格海报，画面只绘制一次。</p>
+        <span class="tag">static.html</span>
+      </a>
+
+      <a class="card dynamic" href="dynamic.html">
+        <div class="shape"></div>
+        <h2>交互动态海报</h2>
+        <p>图形具有入场、浮动、呼吸和扫描效果，并支持鼠标、点击、键盘交互。</p>
+        <span class="tag">dynamic.html</span>
+      </a>
+    </main>
+
+    <footer>
+      技术：p5.js、HTML、CSS、JavaScript。<br>
+      配色：米白、正红、深蓝、明黄、黑色，共五种颜色。
+    </footer>
+  </div>
+</body>
+</html>
